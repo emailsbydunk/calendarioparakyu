@@ -1,0 +1,3086 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>adviento_2026.exe</title>
+  <style>
+    :root {
+      --desk: #f3d7e4;
+      --dot: #e2b9cd;
+      --win: #fff6fa;
+      --chrome: #f7c6dc;
+      --titlebar: #c94c86;
+      --titlebar-2: #e377a8;
+      --ink: #351c29;
+      --muted: #7c5669;
+      --hi: #ffffff;
+      --mid: #d9a7bf;
+      --lo: #6f3b55;
+      --open: #ffe2ef;
+      --locked: #ead6e0;
+      --mono: ui-monospace, "Cascadia Mono", "Consolas", monospace;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      padding: 1.5rem 0.9rem 3rem;
+      font-family: var(--mono);
+      font-size: 14px;
+      color: var(--ink);
+      background-color: var(--desk);
+      background-image: radial-gradient(var(--dot) 1px, transparent 1px);
+      background-size: 14px 14px;
+      display: grid;
+      justify-items: center;
+      align-content: start;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .window {
+      width: min(100%, 760px);
+      background: var(--win);
+      border: 2px solid var(--lo);
+      box-shadow:
+        inset 2px 2px 0 var(--hi),
+        inset -2px -2px 0 var(--mid),
+        5px 5px 0 rgba(111, 59, 85, 0.28);
+    }
+
+    .login-window {
+      width: min(100%, 410px);
+      margin-top: clamp(1rem, 8vh, 4.5rem);
+    }
+
+    .titlebar {
+      background: linear-gradient(90deg, var(--titlebar), var(--titlebar-2));
+      color: #fff;
+      padding: 0.4rem 0.55rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      font-weight: 700;
+      font-size: 0.85rem;
+    }
+
+    .titlebar-controls {
+      display: flex;
+      gap: 3px;
+    }
+
+    .win-glyph {
+      width: 18px;
+      height: 18px;
+      display: grid;
+      place-items: center;
+      background: var(--chrome);
+      color: var(--ink);
+      font-size: 0.72rem;
+      line-height: 1;
+      border-top: 2px solid var(--hi);
+      border-left: 2px solid var(--hi);
+      border-right: 2px solid var(--lo);
+      border-bottom: 2px solid var(--lo);
+    }
+
+    .login-body {
+      padding: 1rem;
+      display: grid;
+      gap: 0.85rem;
+    }
+
+    .login-head {
+      display: grid;
+      grid-template-columns: 44px 1fr;
+      gap: 0.75rem;
+      align-items: center;
+    }
+
+    .badge {
+      width: 44px;
+      height: 44px;
+      display: grid;
+      place-items: center;
+      background: var(--chrome);
+      color: var(--titlebar);
+      font-weight: 700;
+      font-size: 0.9rem;
+      border-top: 2px solid var(--hi);
+      border-left: 2px solid var(--hi);
+      border-right: 2px solid var(--lo);
+      border-bottom: 2px solid var(--lo);
+    }
+
+    .login-head p {
+      margin: 0;
+      line-height: 1.45;
+      font-size: 0.82rem;
+    }
+
+    .field {
+      display: grid;
+      gap: 0.3rem;
+      font-size: 0.8rem;
+    }
+
+    .field input {
+      width: 100%;
+      padding: 0.45rem 0.55rem;
+      font: inherit;
+      color: var(--ink);
+      background: #fff;
+      border-top: 2px solid var(--lo);
+      border-left: 2px solid var(--lo);
+      border-right: 2px solid var(--hi);
+      border-bottom: 2px solid var(--hi);
+      outline: none;
+    }
+
+    .field input:focus {
+      background: #fffafc;
+    }
+
+    .login-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 0.5rem;
+    }
+
+    .menubar {
+      background: var(--chrome);
+      border-bottom: 1px solid var(--mid);
+      padding: 0.35rem 0.7rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.4rem 1rem;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .menu-left,
+    .menu-right {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      flex-wrap: wrap;
+    }
+
+    .content {
+      padding: 1rem;
+    }
+
+    .stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border-top: 2px solid var(--lo);
+      border-left: 2px solid var(--lo);
+      border-right: 2px solid var(--hi);
+      border-bottom: 2px solid var(--hi);
+      background: #2b1824;
+      overflow: hidden;
+    }
+
+    .stage canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+    }
+
+    .advent-hotspot {
+      position: absolute;
+      left: 61.25%;
+      top: 22.22%;
+      width: 15%;
+      height: 27.78%;
+      padding: 0;
+      border: 2px solid transparent;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    .advent-hotspot::after {
+      content: "▸ adviento";
+      position: absolute;
+      left: 50%;
+      bottom: calc(100% + 5px);
+      transform: translateX(-50%);
+      padding: 0.14rem 0.42rem;
+      background: var(--win);
+      color: var(--titlebar);
+      border: 2px solid var(--lo);
+      font: inherit;
+      font-size: 0.72rem;
+      font-weight: 700;
+      white-space: nowrap;
+      animation: bob 1.1s steps(2, end) infinite;
+    }
+
+    .advent-hotspot:hover,
+    .advent-hotspot:focus-visible {
+      border-color: #fff6fa;
+      outline: 2px solid var(--titlebar);
+      background: rgba(255, 246, 250, 0.14);
+    }
+
+    @keyframes bob {
+      0% { transform: translate(-50%, 0); }
+      100% { transform: translate(-50%, -3px); }
+    }
+
+    .rpg-box {
+      margin-top: 0.8rem;
+      padding: 0.65rem 0.8rem;
+      background: #fff;
+      border: 2px solid var(--lo);
+      box-shadow: inset 2px 2px 0 var(--chrome);
+      display: grid;
+      gap: 0.25rem;
+      font-size: 0.82rem;
+    }
+
+    .rpg-speaker {
+      color: var(--titlebar);
+      font-weight: 700;
+      font-size: 0.75rem;
+    }
+
+    .prompt {
+      margin: 0 0 1rem;
+      padding: 0.6rem 0.75rem;
+      background: #fff;
+      border-top: 2px solid var(--mid);
+      border-left: 2px solid var(--mid);
+      border-right: 2px solid var(--hi);
+      border-bottom: 2px solid var(--hi);
+      font-size: 0.84rem;
+    }
+
+    .prompt strong {
+      color: var(--titlebar);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+      gap: 0.65rem;
+    }
+
+    .door {
+      aspect-ratio: 1 / 1;
+      padding: 0.45rem;
+      background: var(--chrome);
+      color: var(--ink);
+      font: inherit;
+      cursor: pointer;
+      border-top: 2px solid var(--hi);
+      border-left: 2px solid var(--hi);
+      border-right: 2px solid var(--lo);
+      border-bottom: 2px solid var(--lo);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: flex-start;
+      text-align: left;
+    }
+
+    .door:hover:not(:disabled) {
+      background: #ffd4e7;
+    }
+
+    .door:active:not(:disabled) {
+      border-top: 2px solid var(--lo);
+      border-left: 2px solid var(--lo);
+      border-right: 2px solid var(--hi);
+      border-bottom: 2px solid var(--hi);
+      padding: 0.5rem 0.4rem 0.4rem 0.5rem;
+    }
+
+    .door:disabled {
+      background: var(--locked);
+      color: var(--muted);
+      cursor: not-allowed;
+      border-top: 2px solid #f7edf2;
+      border-left: 2px solid #f7edf2;
+      border-right: 2px solid var(--mid);
+      border-bottom: 2px solid var(--mid);
+    }
+
+    .file-top {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.7rem;
+      color: var(--muted);
+    }
+
+    .day-num {
+      font-size: 1.35rem;
+      font-weight: 700;
+      line-height: 1;
+    }
+
+    .tag {
+      font-size: 0.68rem;
+      color: var(--muted);
+    }
+
+    .door:not(:disabled) .tag {
+      color: var(--titlebar);
+      font-weight: 700;
+    }
+
+    .statusbar {
+      background: var(--chrome);
+      border-top: 1px solid var(--mid);
+      padding: 0.35rem 0.7rem;
+      display: flex;
+      justify-content: space-between;
+      gap: 0.75rem;
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    dialog {
+      width: min(92vw, 460px);
+      padding: 0;
+      background: var(--win);
+      color: var(--ink);
+      border: 2px solid var(--lo);
+      box-shadow:
+        inset 2px 2px 0 var(--hi),
+        inset -2px -2px 0 var(--mid),
+        6px 6px 0 rgba(111, 59, 85, 0.35);
+    }
+
+    dialog::backdrop {
+      background: rgba(53, 28, 41, 0.42);
+    }
+
+    .modal-inner {
+      padding: 1rem;
+    }
+
+    dialog p {
+      margin: 0 0 0.9rem;
+      line-height: 1.55;
+    }
+
+    dialog img {
+      width: 100%;
+      display: block;
+      margin-bottom: 0.9rem;
+      border: 2px solid var(--mid);
+    }
+
+    dialog audio {
+      width: 100%;
+      margin-bottom: 0.9rem;
+    }
+
+    .pixel-art {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      display: block;
+      margin-bottom: 0.9rem;
+      border: 2px solid var(--mid);
+      background: #fff;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+    }
+
+    .pixel-art-wide {
+      aspect-ratio: 16 / 10;
+    }
+
+    .pixel-art-tall {
+      aspect-ratio: 4 / 5;
+      max-height: 360px;
+      width: auto;
+      margin-inline: auto;
+    }
+
+    .pixel-art-interactive {
+      cursor: pointer;
+    }
+
+    .school-note-wrap {
+      padding: 0.35rem 0.1rem 0.95rem;
+    }
+
+    .school-note {
+      position: relative;
+      padding: 1.55rem 1.25rem 1.45rem 3.25rem;
+      background-color: #fffef7;
+      background-image:
+        linear-gradient(90deg, transparent 2.55rem, #f29ab4 2.55rem, #f29ab4 2.68rem, transparent 2.68rem),
+        repeating-linear-gradient(
+          180deg,
+          transparent 0,
+          transparent calc(1.75rem - 1px),
+          #cfe4f7 calc(1.75rem - 1px),
+          #cfe4f7 1.75rem
+        );
+      background-position: 0 0, 0 0.35rem;
+      border: 2px solid #c9b9a6;
+      box-shadow:
+        inset 0 0 0 1px rgba(255, 255, 255, 0.8),
+        4px 5px 0 rgba(111, 59, 85, 0.22);
+      transform: rotate(-1.1deg);
+    }
+
+    .school-note::before {
+      content: "";
+      position: absolute;
+      top: -9px;
+      left: 50%;
+      width: 78px;
+      height: 18px;
+      transform: translateX(-50%) rotate(2deg);
+      background: rgba(247, 198, 220, 0.78);
+      border-left: 2px dashed rgba(111, 59, 85, 0.25);
+      border-right: 2px dashed rgba(111, 59, 85, 0.25);
+    }
+
+    .school-note::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background:
+        linear-gradient(125deg, transparent 49.4%, rgba(111, 59, 85, 0.06) 50%, transparent 50.6%),
+        linear-gradient(180deg, transparent 49.3%, rgba(111, 59, 85, 0.08) 50%, transparent 50.7%);
+    }
+
+    .school-note-holes {
+      position: absolute;
+      left: 0.72rem;
+      top: 1.5rem;
+      bottom: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      pointer-events: none;
+    }
+
+    .school-note-holes span {
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      background: var(--win);
+      border: 1px solid #d5c5b4;
+      box-shadow: inset 1px 1px 0 rgba(111, 59, 85, 0.16);
+    }
+
+    .school-note-body {
+      margin: 0;
+      font-family: var(--mono);
+      font-size: 0.94rem;
+      line-height: 1.75rem;
+      color: #2c4a8a;
+    }
+
+    .knit-wrap {
+      display: grid;
+      gap: 0.6rem;
+      margin-bottom: 0.9rem;
+    }
+
+    .knit-wrap .pixel-art {
+      margin-bottom: 0;
+    }
+
+    .knit-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.76rem;
+      color: var(--muted);
+    }
+
+    .knit-bar {
+      height: 12px;
+      background: #fff;
+      border-top: 2px solid var(--lo);
+      border-left: 2px solid var(--lo);
+      border-right: 2px solid var(--hi);
+      border-bottom: 2px solid var(--hi);
+      overflow: hidden;
+    }
+
+    .knit-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--titlebar);
+    }
+
+    .knit-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.45rem;
+      font-size: 0.78rem;
+    }
+
+    .knit-msg {
+      color: var(--muted);
+    }
+
+    .knit-msg.ok {
+      color: #2d6a4f;
+      font-weight: 700;
+    }
+
+    .sudoku-wrap {
+      display: grid;
+      gap: 0.65rem;
+      margin-bottom: 0.9rem;
+    }
+
+    .sudoku-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.76rem;
+      color: var(--muted);
+    }
+
+    .sudoku-board {
+      width: min(100%, 342px);
+      margin-inline: auto;
+      display: grid;
+      grid-template-columns: repeat(9, 1fr);
+      border: 2px solid var(--lo);
+      background: var(--lo);
+    }
+
+    .sudoku-cell {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      padding: 0;
+      text-align: center;
+      font: inherit;
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--titlebar);
+      background: #fff;
+      border: 0;
+      border-right: 1px solid var(--mid);
+      border-bottom: 1px solid var(--mid);
+      outline: none;
+    }
+
+    .sudoku-cell.peer {
+      background: #fff4f9;
+    }
+
+    .sudoku-cell.same-num {
+      background: #f9d8e8;
+    }
+
+    .sudoku-cell:focus {
+      background: #ffdfee;
+      box-shadow: inset 0 0 0 2px var(--titlebar);
+    }
+
+    .sudoku-cell.given {
+      background: var(--open);
+      color: var(--ink);
+    }
+
+    .sudoku-cell.given.same-num {
+      background: #f5c6dc;
+    }
+
+    .sudoku-cell.right {
+      background: #eaf8f0;
+      color: #216145;
+    }
+
+    .sudoku-cell.wrong {
+      background: #ffd1dc;
+      color: #9e1b3b;
+      box-shadow: inset 0 0 0 2px #c92a4c;
+    }
+
+    .sudoku-cell.box-r {
+      border-right: 2px solid var(--lo);
+    }
+
+    .sudoku-cell.box-b {
+      border-bottom: 2px solid var(--lo);
+    }
+
+    .sudoku-cell.edge-r {
+      border-right: 0;
+    }
+
+    .sudoku-cell.edge-b {
+      border-bottom: 0;
+    }
+
+    .sudoku-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.45rem;
+      font-size: 0.78rem;
+    }
+
+    .sudoku-msg {
+      color: var(--muted);
+    }
+
+    .sudoku-msg.ok {
+      color: #2d6a4f;
+      font-weight: 700;
+    }
+
+    .sudoku-msg.err {
+      color: #9e1b3b;
+      font-weight: 700;
+    }
+
+    .cipher-box {
+      padding: 0.6rem 0.7rem;
+      background: #fff;
+      border-top: 2px solid var(--lo);
+      border-left: 2px solid var(--lo);
+      border-right: 2px solid var(--hi);
+      border-bottom: 2px solid var(--hi);
+      display: grid;
+      gap: 0.35rem;
+      font-size: 0.8rem;
+    }
+
+    .cipher-box.unlocked {
+      background: #eaf8f0;
+    }
+
+    .cipher-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.72rem;
+      color: var(--muted);
+    }
+
+    .cipher-box.unlocked .cipher-head {
+      color: #216145;
+      font-weight: 700;
+    }
+
+    .cipher-text {
+      word-break: break-word;
+      line-height: 1.5;
+      letter-spacing: 0.02em;
+    }
+
+    .cipher-box.unlocked .cipher-text {
+      letter-spacing: 0;
+      color: var(--ink);
+    }
+
+    .btn-95 {
+      padding: 0.42rem 0.9rem;
+      background: var(--chrome);
+      color: var(--ink);
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+      border-top: 2px solid var(--hi);
+      border-left: 2px solid var(--hi);
+      border-right: 2px solid var(--lo);
+      border-bottom: 2px solid var(--lo);
+    }
+
+    .btn-95:active {
+      border-top: 2px solid var(--lo);
+      border-left: 2px solid var(--lo);
+      border-right: 2px solid var(--hi);
+      border-bottom: 2px solid var(--hi);
+    }
+
+    .btn-mini {
+      padding: 0.15rem 0.45rem;
+      font-size: 0.72rem;
+    }
+
+    .btn-active {
+      background: var(--titlebar);
+      color: #fff;
+    }
+  </style>
+</head>
+<body>
+  <section class="window login-window" id="login-screen">
+    <div class="titlebar">
+      <span>login.exe — diciembre</span>
+      <div class="titlebar-controls" aria-hidden="true">
+        <span class="win-glyph">?</span>
+        <span class="win-glyph">×</span>
+      </div>
+    </div>
+
+    <form class="login-body" id="login-form">
+      <div class="login-head">
+        <div class="badge">24</div>
+        <p>Escribe tu nombre y entra a <strong>living.map</strong>.</p>
+      </div>
+
+      <label class="field">
+        <span>Usuario</span>
+        <input id="login-user" type="text" value="invitada" autocomplete="off" required />
+      </label>
+
+      <label class="field">
+        <span>Clave</span>
+        <input id="login-pass" type="password" placeholder="lo que quieras" autocomplete="off" />
+      </label>
+
+      <div class="login-actions">
+        <button class="btn-95" type="submit">[ Entrar ]</button>
+      </div>
+    </form>
+  </section>
+
+  <section class="window hidden" id="room-window">
+    <div class="titlebar">
+      <span>living.map — sala de estar</span>
+      <div class="titlebar-controls" aria-hidden="true">
+        <span class="win-glyph">_</span>
+        <span class="win-glyph">□</span>
+        <span class="win-glyph">×</span>
+      </div>
+    </div>
+
+    <div class="menubar">
+      <span>MAPA: casa_01</span>
+      <span class="menu-right">
+        <span id="room-user">invitada@casa</span>
+        <button class="btn-95 btn-mini logout-trigger" type="button">salir</button>
+      </span>
+    </div>
+
+    <div class="content">
+      <div class="stage">
+        <canvas id="room-canvas" width="320" height="180" aria-label="Sala de estar pixel art con arbolito de navidad, perrito y calendario de adviento"></canvas>
+        <button
+          class="advent-hotspot"
+          id="open-advent-btn"
+          type="button"
+          aria-label="Abrir calendario de adviento"
+        ></button>
+      </div>
+
+      <div class="rpg-box">
+        <span class="rpg-speaker">* living.map</span>
+        <span>toca el calendario</span>
+      </div>
+    </div>
+
+    <div class="statusbar">
+      <span>objetos activos: 1</span>
+      <span>clic en el calendario</span>
+    </div>
+  </section>
+
+  <div class="window hidden" id="app-window">
+    <div class="titlebar">
+      <span>C:\diciembre\adviento_2026.exe</span>
+      <div class="titlebar-controls" aria-hidden="true">
+        <span class="win-glyph">_</span>
+        <span class="win-glyph">□</span>
+        <span class="win-glyph">×</span>
+      </div>
+    </div>
+
+    <div class="menubar">
+      <span class="menu-left">
+        <button class="btn-95 btn-mini" id="back-room-btn" type="button">&lt;- sala</button>
+        <button class="btn-95 btn-mini" id="unlock-btn" type="button">codigo</button>
+      </span>
+      <span class="menu-right">
+        <span id="session-user">invitada@diciembre</span>
+        <button class="btn-95 btn-mini logout-trigger" type="button">salir</button>
+      </span>
+    </div>
+
+    <div class="content">
+      <p class="prompt"><strong>&gt;</strong> <span id="status"></span></p>
+      <main class="grid" id="grid"></main>
+    </div>
+
+    <div class="statusbar">
+      <span>adviento_2026.exe</span>
+      <span>utf-8</span>
+    </div>
+  </div>
+
+  <dialog id="modal">
+    <div class="titlebar">
+      <span id="modal-title"></span>
+      <div class="titlebar-controls" aria-hidden="true">
+        <span class="win-glyph">×</span>
+      </div>
+    </div>
+    <div class="modal-inner">
+      <div id="modal-body"></div>
+      <button class="btn-95" id="close-modal" type="button">[ OK ]</button>
+    </div>
+  </dialog>
+
+  <script>
+    const SESSION_KEY = "adviento_2026_sesion";
+    const UNLOCK_KEY = "adviento_2026_sudo";
+    const SUDOKU_KEY = "adviento_2026_sudokus_v3";
+    const UNLOCK_CODE = "sudo24";
+
+    // Mensajes fijos: editalos aqui antes de subir el archivo
+    const MENSAJES_SUDOKU = {
+      2: "te amo más que a sigourney weaver",
+      4: "mentira, quizá no tanto",
+      7: "obviamente es mentira. claramente te amo más",
+      9: "y no lo dudes"
+    };
+
+    const SUDOKU_BASE = [
+      "123456789",
+      "456789123",
+      "789123456",
+      "231564897",
+      "564897231",
+      "897231564",
+      "312645978",
+      "645978312",
+      "978312645"
+    ];
+
+    function armarSudoku(nivel, rowOrder, colOrder, digitMap, mask) {
+      const solution = rowOrder.map((r) =>
+        colOrder.map((c) => digitMap[Number(SUDOKU_BASE[r][c]) - 1]).join("")
+      );
+      const puzzle = solution.map((row, r) =>
+        [...row].map((ch, c) => (mask[r][c] === "." ? "." : ch)).join("")
+      );
+      return { nivel, puzzle, solution };
+    }
+
+    const SUDOKUS = {
+      2: armarSudoku(
+        "facil",
+        [0, 1, 2, 3, 4, 5, 6, 7, 8],
+        [0, 1, 2, 3, 4, 5, 6, 7, 8],
+        [5, 3, 4, 6, 7, 8, 9, 1, 2],
+        [
+          "XXX.XX.XX",
+          "XX.XXX.XX",
+          ".XXXX.XX.",
+          "XX.XX.XXX",
+          "XXX.X.XXX",
+          "XXX.XX.XX",
+          ".XX.XXXX.",
+          "XX.XXX.XX",
+          "XX.XX.XXX"
+        ]
+      ),
+      4: armarSudoku(
+        "facil",
+        [1, 2, 0, 4, 5, 3, 7, 8, 6],
+        [2, 0, 1, 5, 3, 4, 8, 6, 7],
+        [8, 1, 6, 4, 9, 2, 7, 5, 3],
+        [
+          "XX.XXX.XX",
+          "XXX.XX.X.",
+          ".XXX.XXX.",
+          "XX.X.XXXX",
+          "XXX.XX.XX",
+          "XXXX.X.XX",
+          ".XXX.XXX.",
+          ".X.XX.XXX",
+          "XX.XXX.XX"
+        ]
+      ),
+      7: armarSudoku(
+        "medio -",
+        [3, 4, 5, 6, 7, 8, 0, 1, 2],
+        [6, 7, 8, 0, 1, 2, 3, 4, 5],
+        [2, 9, 7, 1, 5, 3, 4, 8, 6],
+        [
+          "XX.X.XXX.",
+          "X.XX.X.XX",
+          ".XX.XXX.X",
+          "XX.X.XX.X",
+          "X.XX.XX.X",
+          "X.XX.X.XX",
+          "X.XXX.XX.",
+          "XX.X.XX.X",
+          ".XXX.X.XX"
+        ]
+      ),
+      9: armarSudoku(
+        "medio",
+        [8, 6, 7, 2, 0, 1, 5, 3, 4],
+        [5, 3, 4, 8, 6, 7, 2, 0, 1],
+        [9, 4, 2, 7, 3, 6, 1, 8, 5],
+        [
+          "X.XX.XX.X",
+          "XX.X.X.X.",
+          ".XX.X.XXX",
+          "XX.X.XX.X",
+          ".XX.X.XX.",
+          "X.XX.X.XX",
+          "XXX.X.XX.",
+          ".X.X.X.XX",
+          "X.XX.XX.X"
+        ]
+      )
+    };
+
+    const SORPRESAS = {
+      1: { tipo: "sueter", titulo: "sueter_01.pix" },
+      2: { tipo: "sudoku", titulo: "dia_02.sud" },
+      3: { tipo: "flores", titulo: "ramo_03.pix" },
+      4: { tipo: "sudoku", titulo: "dia_04.sud" },
+      5: { tipo: "notita", titulo: "notita_05.not", nota: "quiero hacerte sentir especial siempre, siempre -d" },
+      6: { tipo: "dia6", titulo: "dia_06.pix" },
+      7: { tipo: "sudoku", titulo: "dia_07.sud" },
+      8: { tipo: "dia8", titulo: "dia_08.pix" },
+      9: { tipo: "sudoku", titulo: "dia_09.sud" },
+      10: { tipo: "dia10", titulo: "dia_10.pix" },
+      12: { tipo: "dia12", titulo: "dia_12.pix" },
+      14: { tipo: "dia14", titulo: "dia_14.pix" },
+      16: { tipo: "dia16", titulo: "dia_16.pix" },
+      18: { tipo: "dia18", titulo: "dia_18.pix" },
+      20: { tipo: "dia20", titulo: "dia_20.pix" },
+      22: { tipo: "dia22", titulo: "dia_22.pix" },
+      23: { tipo: "gatoGlobo", titulo: "dia_23.pix" }
+    };
+
+    const EXT = {
+      texto: ".txt",
+      audio: ".mp3",
+      imagen: ".jpg",
+      link: ".url",
+      notita: ".not",
+      sueter: ".pix",
+      sudoku: ".sud",
+      flores: ".pix",
+      dia6: ".pix",
+      dia8: ".pix",
+      dia10: ".pix",
+      dia12: ".pix",
+      dia14: ".pix",
+      dia16: ".pix",
+      dia18: ".pix",
+      dia20: ".pix",
+      dia22: ".pix",
+      gatoGlobo: ".pix"
+    };
+
+    const loginScreen = document.getElementById("login-screen");
+    const roomWindow = document.getElementById("room-window");
+    const appWindow = document.getElementById("app-window");
+    const loginForm = document.getElementById("login-form");
+    const loginUser = document.getElementById("login-user");
+    const loginPass = document.getElementById("login-pass");
+    const roomUser = document.getElementById("room-user");
+    const sessionUser = document.getElementById("session-user");
+    const unlockBtn = document.getElementById("unlock-btn");
+
+    function setUsuarioLabels(nombre) {
+      roomUser.textContent = `${nombre}@casa`;
+      sessionUser.textContent = `${nombre}@diciembre`;
+    }
+
+    function mostrarSala(nombre) {
+      setUsuarioLabels(nombre);
+      loginScreen.classList.add("hidden");
+      appWindow.classList.add("hidden");
+      roomWindow.classList.remove("hidden");
+      document.getElementById("open-advent-btn").focus();
+    }
+
+    function mostrarCalendario() {
+      loginScreen.classList.add("hidden");
+      roomWindow.classList.add("hidden");
+      appWindow.classList.remove("hidden");
+    }
+
+    function mostrarLogin() {
+      roomWindow.classList.add("hidden");
+      appWindow.classList.add("hidden");
+      loginScreen.classList.remove("hidden");
+      loginPass.value = "";
+      loginPass.focus();
+    }
+
+    const sesionGuardada = sessionStorage.getItem(SESSION_KEY);
+    if (sesionGuardada) {
+      mostrarSala(sesionGuardada);
+    }
+
+    loginForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const nombre = loginUser.value.trim() || "invitada";
+      sessionStorage.setItem(SESSION_KEY, nombre);
+      mostrarSala(nombre);
+    });
+
+    document.getElementById("open-advent-btn").addEventListener("click", mostrarCalendario);
+    document.getElementById("back-room-btn").addEventListener("click", () => {
+      const nombre = sessionStorage.getItem(SESSION_KEY) || "invitada";
+      mostrarSala(nombre);
+    });
+
+    for (const btn of document.querySelectorAll(".logout-trigger")) {
+      btn.addEventListener("click", () => {
+        sessionStorage.removeItem(SESSION_KEY);
+        mostrarLogin();
+      });
+    }
+
+    const canvas = document.getElementById("room-canvas");
+    const ctx = canvas.getContext("2d");
+
+    function rect(x, y, w, h, color) {
+      ctx.fillStyle = color;
+      ctx.fillRect(x, y, w, h);
+    }
+
+    function drawDog(frame) {
+      const tailUp = frame % 2 === 0;
+      rect(112, 151, 20, 4, "rgba(53,28,41,0.22)");
+      rect(111, tailUp ? 137 : 140, 3, 4, "#c68642");
+      rect(109, tailUp ? 135 : 139, 3, 3, "#fff6fa");
+      rect(114, 140, 14, 9, "#d99b52");
+      rect(116, 142, 9, 5, "#f3c78b");
+      rect(115, 149, 3, 4, "#b87938");
+      rect(124, 149, 3, 4, "#b87938");
+      rect(123, 132, 11, 10, "#d99b52");
+      rect(122, 133, 3, 6, "#8c5223");
+      rect(133, 134, 3, 5, "#8c5223");
+      rect(126, 137, 7, 4, "#fff6fa");
+      rect(126, 135, 2, 2, "#351c29");
+      rect(131, 135, 2, 2, "#351c29");
+      rect(129, 137, 2, 2, "#351c29");
+      rect(123, 141, 9, 2, "#c94c86");
+      rect(127, 143, 2, 2, "#ffd166");
+    }
+
+    function drawRoom(frame) {
+      rect(0, 0, 320, 114, "#f5cadc");
+      for (let x = 0; x < 320; x += 16) {
+        rect(x, 0, 8, 102, "#efb9d0");
+      }
+      rect(0, 102, 320, 4, "#fff4f9");
+      rect(0, 106, 320, 8, "#d498b4");
+      rect(0, 114, 320, 2, "#6f3b55");
+
+      rect(0, 116, 320, 64, "#c98e7b");
+      for (let y = 116; y < 180; y += 10) {
+        rect(0, y, 320, 1, "#a76f61");
+      }
+      for (let row = 0; row < 7; row++) {
+        const offset = (row % 2) * 24;
+        for (let x = offset; x < 320; x += 48) {
+          rect(x, 116 + row * 10, 1, 10, "#a76f61");
+        }
+      }
+
+      rect(24, 22, 58, 56, "#6f3b55");
+      rect(27, 25, 52, 50, "#37274c");
+      rect(34, 32, 2, 2, "#fff6fa");
+      rect(64, 38, 2, 2, "#ffd166");
+      rect(46, 48, 2, 2, "#fff6fa");
+      rect(52, 25, 2, 50, "#fff4f9");
+      rect(27, 49, 52, 2, "#fff4f9");
+      rect(18, 20, 11, 64, "#c94c86");
+      rect(77, 20, 11, 64, "#c94c86");
+      rect(18, 20, 70, 5, "#a6386b");
+
+      rect(84, 128, 152, 38, "#6f3b55");
+      rect(87, 131, 146, 32, "#e889b5");
+      rect(92, 135, 136, 24, "#ffd8ea");
+      rect(96, 139, 128, 16, "#f7b5d3");
+
+      rect(96, 92, 86, 34, "#6f3b55");
+      rect(98, 94, 82, 18, "#d8669a");
+      rect(98, 110, 82, 14, "#c94c86");
+      rect(94, 102, 10, 24, "#b23e74");
+      rect(174, 102, 10, 24, "#b23e74");
+      rect(112, 98, 16, 12, "#fff4f9");
+
+      rect(68, 112, 22, 16, "#6f3b55");
+      rect(70, 114, 18, 6, "#f4d2c1");
+      rect(72, 120, 4, 8, "#8c584c");
+      rect(82, 120, 4, 8, "#8c584c");
+      rect(76, 108, 6, 5, "#fff6fa");
+      rect(77, 109, 4, 2, "#7f4f42");
+
+      rect(196, 40, 48, 50, "#6f3b55");
+      rect(198, 42, 44, 46, "#fff6fa");
+      rect(198, 42, 44, 8, "#c94c86");
+      rect(208, 37, 24, 3, "#6f3b55");
+      for (let r = 0; r < 4; r++) {
+        for (let c = 0; c < 6; c++) {
+          const dx = 202 + c * 6;
+          const dy = 53 + r * 8;
+          const highlight = (r * 6 + c) % 5 === 0;
+          rect(dx, dy, 4, 6, highlight ? "#e377a8" : "#f7c6dc");
+        }
+      }
+
+      rect(272, 116, 12, 14, "#7f4f42");
+      rect(252, 98, 52, 18, "#2d6a4f");
+      rect(258, 78, 40, 22, "#388060");
+      rect(264, 58, 28, 22, "#40916c");
+      rect(271, 42, 14, 18, "#52b788");
+      rect(276, 35, 4, 6, "#ffd166");
+      rect(274, 37, 8, 2, "#ffd166");
+
+      rect(252, 122, 16, 12, "#6f3b55");
+      rect(254, 124, 12, 8, "#ff99c8");
+      rect(259, 124, 2, 8, "#fff6fa");
+      rect(288, 124, 18, 11, "#6f3b55");
+      rect(290, 126, 14, 7, "#ffd166");
+      rect(296, 126, 2, 7, "#c94c86");
+
+      const luces = [
+        [275, 52],
+        [268, 68],
+        [286, 70],
+        [262, 88],
+        [278, 86],
+        [292, 90],
+        [258, 106],
+        [274, 104],
+        [294, 108]
+      ];
+      const paleta = ["#ffd166", "#ff75a0", "#fff6fa", "#9bf6ff"];
+      luces.forEach(([lx, ly], i) => {
+        rect(lx, ly, 3, 3, paleta[(i + frame) % paleta.length]);
+      });
+
+      drawDog(frame);
+
+      rect(144, 134, 14, 4, "rgba(53,28,41,0.22)");
+      rect(146, 112, 10, 10, "#351c29");
+      rect(147, 115, 8, 6, "#ffe3d8");
+      rect(149, 117, 1, 2, "#351c29");
+      rect(152, 117, 1, 2, "#351c29");
+      rect(146, 122, 10, 9, "#c94c86");
+      rect(147, 131, 3, 4, "#351c29");
+      rect(152, 131, 3, 4, "#351c29");
+    }
+
+    let animFrame = 0;
+    drawRoom(animFrame);
+    setInterval(() => {
+      animFrame = (animFrame + 1) % 4;
+      drawRoom(animFrame);
+    }, 550);
+
+    function cargarSudokus() {
+      try {
+        return JSON.parse(localStorage.getItem(SUDOKU_KEY) || "{}");
+      } catch {
+        return {};
+      }
+    }
+
+    function guardarSudokus(data) {
+      localStorage.setItem(SUDOKU_KEY, JSON.stringify(data));
+    }
+
+    function obtenerMensajeSudoku(dia) {
+      return MENSAJES_SUDOKU[dia] || `Mensaje secreto del dia ${dia}.`;
+    }
+
+    function enmascararMensaje(texto, ratio, seed) {
+      const glifos = "#*+%@=?!";
+      const chars = [...texto];
+      const indices = [];
+
+      for (let i = 0; i < chars.length; i++) {
+        if (!/\s/.test(chars[i])) indices.push(i);
+      }
+
+      const visibles = Math.floor(indices.length * ratio);
+      const orden = [...indices].sort((a, b) => {
+        const ha = ((a + 1) * 37 + seed * 19) % 97;
+        const hb = ((b + 1) * 37 + seed * 19) % 97;
+        return ha - hb;
+      });
+      const revelados = new Set(orden.slice(0, visibles));
+
+      return chars
+        .map((ch, i) => {
+          if (/\s/.test(ch) || revelados.has(i)) return ch;
+          return glifos[(i * 7 + seed) % glifos.length];
+        })
+        .join("");
+    }
+
+    function crearNotitaColegio(texto) {
+      const wrap = document.createElement("div");
+      wrap.className = "school-note-wrap";
+
+      const note = document.createElement("article");
+      note.className = "school-note";
+
+      const holes = document.createElement("div");
+      holes.className = "school-note-holes";
+      holes.setAttribute("aria-hidden", "true");
+      for (let i = 0; i < 3; i++) {
+        holes.appendChild(document.createElement("span"));
+      }
+
+      const body = document.createElement("p");
+      body.className = "school-note-body";
+      body.textContent = texto;
+
+      note.append(holes, body);
+      wrap.appendChild(note);
+      return wrap;
+    }
+
+    function playStitchSound(terminado) {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ac = new AudioCtx();
+        const now = ac.currentTime;
+        const osc = ac.createOscillator();
+        const gain = ac.createGain();
+        osc.type = "triangle";
+
+        if (terminado) {
+          osc.frequency.setValueAtTime(523, now);
+          osc.frequency.setValueAtTime(659, now + 0.07);
+          osc.frequency.setValueAtTime(784, now + 0.14);
+          gain.gain.setValueAtTime(0.18, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+          osc.connect(gain);
+          gain.connect(ac.destination);
+          osc.start(now);
+          osc.stop(now + 0.28);
+        } else {
+          osc.frequency.setValueAtTime(340, now);
+          osc.frequency.exponentialRampToValueAtTime(520, now + 0.04);
+          gain.gain.setValueAtTime(0.12, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+          osc.connect(gain);
+          gain.connect(ac.destination);
+          osc.start(now);
+          osc.stop(now + 0.05);
+        }
+
+        osc.onended = () => ac.close();
+      } catch {
+        // Sin audio disponible
+      }
+    }
+
+    function crearSueterWidget() {
+      const META_PUNTOS = 24;
+      let puntos = 0;
+
+      const wrap = document.createElement("div");
+      wrap.className = "knit-wrap";
+
+      const meta = document.createElement("div");
+      meta.className = "knit-meta";
+      const label = document.createElement("span");
+      label.textContent = "lana: rosa palo";
+      const count = document.createElement("span");
+      meta.append(label, count);
+
+      const c = document.createElement("canvas");
+      c.width = 64;
+      c.height = 64;
+      c.className = "pixel-art pixel-art-interactive";
+      const g = c.getContext("2d");
+
+      const bar = document.createElement("div");
+      bar.className = "knit-bar";
+      const fill = document.createElement("div");
+      fill.className = "knit-fill";
+      bar.appendChild(fill);
+
+      const actions = document.createElement("div");
+      actions.className = "knit-actions";
+
+      const stitchBtn = document.createElement("button");
+      stitchBtn.type = "button";
+      stitchBtn.className = "btn-95 btn-mini";
+      stitchBtn.textContent = "+ punto";
+
+      const resetBtn = document.createElement("button");
+      resetBtn.type = "button";
+      resetBtn.className = "btn-95 btn-mini";
+      resetBtn.textContent = "destejer";
+
+      const msg = document.createElement("span");
+      msg.className = "knit-msg";
+
+      const px = (x, y, w, h, color) => {
+        g.fillStyle = color;
+        g.fillRect(x, y, w, h);
+      };
+
+      const silueta = [];
+      for (let y = 51; y >= 12; y--) {
+        const fila = [];
+        for (let x = 7; x <= 56; x++) {
+          const cuello = y <= 14 && x >= 25 && x <= 38;
+          const torso = y >= 12 && y <= 51 && x >= 18 && x <= 45;
+          const mangaIzq = y >= 14 && y <= 43 && x >= 7 && x <= 17 && y >= 22 - (x - 7);
+          const mangaDer = y >= 14 && y <= 43 && x >= 46 && x <= 56 && y >= 22 - (56 - x);
+          if ((torso || mangaIzq || mangaDer) && !cuello) {
+            fila.push(x);
+          }
+        }
+        silueta.push({ y, xs: fila });
+      }
+
+      const KYU_GLYPHS = {
+        K: [
+          "X..X",
+          "X.X.",
+          "XX..",
+          "X.X.",
+          "X..X"
+        ],
+        Y: [
+          "X...X",
+          ".X.X.",
+          "..X..",
+          "..X..",
+          "..X.."
+        ],
+        U: [
+          "X..X",
+          "X..X",
+          "X..X",
+          "X..X",
+          ".XX."
+        ]
+      };
+
+      const kyuPuntos = new Set();
+      function marcarLetra(letra, x0, y0) {
+        const rows = KYU_GLYPHS[letra];
+        for (let r = 0; r < rows.length; r++) {
+          for (let col = 0; col < rows[r].length; col++) {
+            if (rows[r][col] === "X") {
+              kyuPuntos.add(`${x0 + col},${y0 + r}`);
+            }
+          }
+        }
+      }
+      marcarLetra("K", 24, 28);
+      marcarLetra("Y", 30, 28);
+      marcarLetra("U", 37, 28);
+
+      function drawNeedles(yTejido) {
+        const ny = Math.max(11, Math.min(51, yTejido));
+        const shift = puntos % 2 === 0 ? 0 : 1;
+        for (let i = 0; i < 16; i++) {
+          px(10 + i, ny - 6 + Math.floor(i / 3) + shift, 1, 1, "#8c7a85");
+          px(53 - i, ny - 6 + Math.floor(i / 3) + (1 - shift), 1, 1, "#8c7a85");
+        }
+        px(8, ny - 7 + shift, 3, 3, "#ffd166");
+        px(53, ny - 7 + (1 - shift), 3, 3, "#ffd166");
+      }
+
+      function drawScene() {
+        px(0, 0, 64, 64, "#fff6fa");
+        for (let y = 4; y < 64; y += 8) {
+          for (let x = 4; x < 64; x += 8) {
+            px(x, y, 1, 1, "#f0c9db");
+          }
+        }
+
+        px(49, 54, 9, 7, "#c94c86");
+        px(50, 53, 7, 9, "#e377a8");
+        px(51, 55, 5, 1, "#ffd4e7");
+        px(50, 58, 6, 1, "#ad3b70");
+
+        const filasHechas = Math.round((puntos / META_PUNTOS) * silueta.length);
+        const setSilueta = new Set();
+        for (const row of silueta) {
+          for (const x of row.xs) setSilueta.add(`${x},${row.y}`);
+        }
+
+        for (let idx = 0; idx < silueta.length; idx++) {
+          const { y, xs } = silueta[idx];
+          for (const x of xs) {
+            if (idx >= filasHechas) {
+              if ((x + y) % 3 === 0) px(x, y, 1, 1, "#ebd4df");
+              continue;
+            }
+
+            const borde =
+              !setSilueta.has(`${x - 1},${y}`) ||
+              !setSilueta.has(`${x + 1},${y}`) ||
+              !setSilueta.has(`${x},${y - 1}`) ||
+              !setSilueta.has(`${x},${y + 1}`);
+
+            let color = "#e377a8";
+            if (borde) {
+              color = "#6f3b55";
+            } else if (y >= 48 || y <= 15 || (y >= 40 && (x <= 17 || x >= 46))) {
+              color = x % 2 === 0 ? "#c94c86" : "#f29bc2";
+            } else if (kyuPuntos.has(`${x},${y}`)) {
+              color = "#fff6fa";
+            } else if (y === 22 || y === 23) {
+              color = (x + y) % 2 === 0 ? "#ffd166" : "#c94c86";
+            } else if ((x + y) % 4 === 0) {
+              color = "#f29bc2";
+            } else if ((x + y) % 4 === 2) {
+              color = "#d66296";
+            }
+
+            px(x, y, 1, 1, color);
+          }
+        }
+
+        const yActual = filasHechas < silueta.length ? silueta[filasHechas].y : 12;
+        if (puntos < META_PUNTOS) {
+          for (let i = 0; i <= 14; i++) {
+            const t = i / 14;
+            const hx = Math.round(52 + (44 - 52) * t);
+            const hy = Math.round(54 + (yActual - 54) * t);
+            px(hx, hy, 1, 1, "#c94c86");
+          }
+          drawNeedles(yActual);
+        } else {
+          drawSparkle(px, 12, 11, "#ffd166");
+          drawSparkle(px, 52, 12, "#c94c86");
+          drawHeart(px, 48, 46, "#ff75a0");
+        }
+
+        const listo = puntos >= META_PUNTOS;
+        count.textContent = `${puntos}/${META_PUNTOS} puntos`;
+        fill.style.width = `${Math.round((puntos / META_PUNTOS) * 100)}%`;
+        stitchBtn.disabled = listo;
+        msg.textContent = listo
+          ? "listo: kyu"
+          : puntos === 0
+            ? "dale clic al sueter"
+            : "sigue tejiendo";
+        msg.className = listo ? "knit-msg ok" : "knit-msg";
+      }
+
+      function tejer() {
+        if (puntos >= META_PUNTOS) return;
+        puntos += 1;
+        playStitchSound(puntos >= META_PUNTOS);
+        drawScene();
+      }
+
+      c.addEventListener("click", tejer);
+      stitchBtn.addEventListener("click", tejer);
+      resetBtn.addEventListener("click", () => {
+        puntos = 0;
+        drawScene();
+      });
+
+      actions.append(stitchBtn, resetBtn, msg);
+      wrap.append(meta, c, bar, actions);
+      drawScene();
+      return wrap;
+    }
+
+    function crearSudokuWidget(dia) {
+      const data = SUDOKUS[dia];
+      const guardados = cargarSudokus();
+      const inicial = data.puzzle.map((row) => [...row]);
+      const estado = Array.isArray(guardados[dia]) && guardados[dia].length === 9
+        ? guardados[dia].map((row) => [...row])
+        : inicial.map((row) => [...row]);
+
+      const wrap = document.createElement("div");
+      wrap.className = "sudoku-wrap";
+
+      const meta = document.createElement("div");
+      meta.className = "sudoku-meta";
+      const nivelTag = document.createElement("span");
+      nivelTag.textContent = `nivel: ${data.nivel}`;
+      const faltanTag = document.createElement("span");
+      meta.append(nivelTag, faltanTag);
+
+      const board = document.createElement("div");
+      board.className = "sudoku-board";
+
+      const actions = document.createElement("div");
+      actions.className = "sudoku-actions";
+
+      const autoCheckBtn = document.createElement("button");
+      autoCheckBtn.type = "button";
+      autoCheckBtn.className = "btn-95 btn-mini btn-active";
+      autoCheckBtn.textContent = "avisar errores: on";
+
+      const pistaBtn = document.createElement("button");
+      pistaBtn.type = "button";
+      pistaBtn.className = "btn-95 btn-mini";
+      pistaBtn.textContent = "pista";
+
+      const resetBtn = document.createElement("button");
+      resetBtn.type = "button";
+      resetBtn.className = "btn-95 btn-mini";
+      resetBtn.textContent = "reiniciar";
+
+      const msg = document.createElement("span");
+      msg.className = "sudoku-msg";
+
+      const cipherBox = document.createElement("div");
+      cipherBox.className = "cipher-box";
+
+      const cipherHead = document.createElement("div");
+      cipherHead.className = "cipher-head";
+
+      const cipherLabel = document.createElement("span");
+      const cipherText = document.createElement("div");
+      cipherText.className = "cipher-text";
+
+      cipherHead.append(cipherLabel);
+      cipherBox.append(cipherHead, cipherText);
+
+      const inputs = Array.from({ length: 9 }, () => Array(9).fill(null));
+      let activa = [0, 0];
+      let avisarErrores = true;
+
+      let totalHuecos = 0;
+      for (let r = 0; r < 9; r++) {
+        for (let c = 0; c < 9; c++) {
+          if (inicial[r][c] === ".") totalHuecos += 1;
+        }
+      }
+
+      function persistir() {
+        const all = cargarSudokus();
+        all[dia] = estado.map((row) => row.join(""));
+        guardarSudokus(all);
+      }
+
+      function actualizarMensaje(correctas, resuelto) {
+        const secreto = obtenerMensajeSudoku(dia);
+        cipherBox.classList.toggle("unlocked", resuelto);
+
+        if (resuelto) {
+          cipherLabel.textContent = "descifrado";
+          cipherText.textContent = secreto;
+          return;
+        }
+
+        const ratio = totalHuecos > 0 ? Math.min(0.82, (correctas / totalHuecos) * 0.82) : 0;
+        cipherLabel.textContent = `cifrado (${Math.round((correctas / Math.max(1, totalHuecos)) * 100)}%)`;
+        cipherText.textContent = enmascararMensaje(secreto, ratio, dia);
+      }
+
+      function pintarFoco() {
+        const [ar, ac] = activa;
+        const valActivo = estado[ar][ac];
+        const abr = Math.floor(ar / 3) * 3;
+        const abc = Math.floor(ac / 3) * 3;
+
+        for (let r = 0; r < 9; r++) {
+          for (let c = 0; c < 9; c++) {
+            const el = inputs[r][c];
+            const mismaZona =
+              r === ar ||
+              c === ac ||
+              (r >= abr && r < abr + 3 && c >= abc && c < abc + 3);
+            const mismoNum = valActivo !== "." && estado[r][c] === valActivo;
+
+            el.classList.toggle("peer", mismaZona);
+            el.classList.toggle("same-num", mismoNum);
+          }
+        }
+      }
+
+      function evaluar() {
+        let llenas = 0;
+        let correctas = 0;
+        let errores = 0;
+        let repetidos = 0;
+
+        for (let r = 0; r < 9; r++) {
+          for (let c = 0; c < 9; c++) {
+            const val = estado[r][c];
+            const fijo = inicial[r][c] !== ".";
+            const el = inputs[r][c];
+            let choca = false;
+
+            if (val !== ".") {
+              llenas += 1;
+              for (let i = 0; i < 9; i++) {
+                if (i !== c && estado[r][i] === val) choca = true;
+                if (i !== r && estado[i][c] === val) choca = true;
+              }
+              const br = Math.floor(r / 3) * 3;
+              const bc = Math.floor(c / 3) * 3;
+              for (let rr = br; rr < br + 3; rr++) {
+                for (let cc = bc; cc < bc + 3; cc++) {
+                  if ((rr !== r || cc !== c) && estado[rr][cc] === val) choca = true;
+                }
+              }
+            }
+
+            if (choca) repetidos += 1;
+
+            const calza = !fijo && val === data.solution[r][c];
+            const noCalza = !fijo && val !== "." && !calza;
+            if (calza) correctas += 1;
+            if (noCalza) errores += 1;
+
+            const marcarMal = avisarErrores ? (noCalza || choca) : choca;
+            const marcarBien = avisarErrores && calza && !choca;
+
+            el.classList.toggle("wrong", marcarMal);
+            el.classList.toggle("right", marcarBien);
+          }
+        }
+
+        const resuelto = llenas === 81 && errores === 0 && repetidos === 0;
+        faltanTag.textContent = `faltan ${81 - llenas}`;
+
+        if (resuelto) {
+          msg.textContent = "listo!";
+          msg.className = "sudoku-msg ok";
+        } else if (avisarErrores && errores > 0) {
+          msg.textContent = errores === 1 ? "1 no va ahi" : `${errores} no van ahi`;
+          msg.className = "sudoku-msg err";
+        } else if (repetidos > 0) {
+          msg.textContent = "hay repetidos";
+          msg.className = "sudoku-msg err";
+        } else {
+          msg.textContent = "vas bien";
+          msg.className = "sudoku-msg";
+        }
+
+        actualizarMensaje(correctas, resuelto);
+        pintarFoco();
+      }
+
+      for (let r = 0; r < 9; r++) {
+        for (let c = 0; c < 9; c++) {
+          const fijo = inicial[r][c] !== ".";
+          const input = document.createElement("input");
+          input.type = "text";
+          input.inputMode = "numeric";
+          input.maxLength = 1;
+          input.className = "sudoku-cell";
+          input.setAttribute("aria-label", `fila ${r + 1}, columna ${c + 1}`);
+
+          if (c === 2 || c === 5) input.classList.add("box-r");
+          if (r === 2 || r === 5) input.classList.add("box-b");
+          if (c === 8) input.classList.add("edge-r");
+          if (r === 8) input.classList.add("edge-b");
+
+          input.addEventListener("focus", () => {
+            activa = [r, c];
+            pintarFoco();
+          });
+
+          input.addEventListener("keydown", (e) => {
+            const moves = {
+              ArrowUp: [-1, 0],
+              ArrowDown: [1, 0],
+              ArrowLeft: [0, -1],
+              ArrowRight: [0, 1]
+            };
+            if (!moves[e.key]) return;
+            e.preventDefault();
+            const [dr, dc] = moves[e.key];
+            const nr = (r + dr + 9) % 9;
+            const nc = (c + dc + 9) % 9;
+            inputs[nr][nc].focus();
+          });
+
+          if (fijo) {
+            input.value = inicial[r][c];
+            input.readOnly = true;
+            input.classList.add("given");
+          } else {
+            input.value = estado[r][c] === "." ? "" : estado[r][c];
+            input.addEventListener("input", () => {
+              const digit = input.value.replace(/[^1-9]/g, "").slice(-1);
+              input.value = digit;
+              estado[r][c] = digit || ".";
+              persistir();
+              evaluar();
+            });
+          }
+
+          inputs[r][c] = input;
+          board.appendChild(input);
+        }
+      }
+
+      autoCheckBtn.addEventListener("click", () => {
+        avisarErrores = !avisarErrores;
+        autoCheckBtn.textContent = avisarErrores ? "avisar errores: on" : "avisar errores: off";
+        autoCheckBtn.classList.toggle("btn-active", avisarErrores);
+        evaluar();
+      });
+
+      pistaBtn.addEventListener("click", () => {
+        let objetivo = null;
+        const [ar, ac] = activa;
+        if (inicial[ar][ac] === "." && estado[ar][ac] !== data.solution[ar][ac]) {
+          objetivo = [ar, ac];
+        }
+        if (!objetivo) {
+          for (let r = 0; r < 9 && !objetivo; r++) {
+            for (let c = 0; c < 9; c++) {
+              if (inicial[r][c] === "." && estado[r][c] !== data.solution[r][c]) {
+                objetivo = [r, c];
+                break;
+              }
+            }
+          }
+        }
+        if (!objetivo) return;
+        const [r, c] = objetivo;
+        const val = data.solution[r][c];
+        estado[r][c] = val;
+        inputs[r][c].value = val;
+        inputs[r][c].focus();
+        persistir();
+        evaluar();
+      });
+
+      resetBtn.addEventListener("click", () => {
+        for (let r = 0; r < 9; r++) {
+          for (let c = 0; c < 9; c++) {
+            estado[r][c] = inicial[r][c];
+            if (inicial[r][c] === ".") inputs[r][c].value = "";
+          }
+        }
+        persistir();
+        evaluar();
+      });
+
+      actions.append(autoCheckBtn, pistaBtn, resetBtn, msg);
+      wrap.append(meta, board, actions, cipherBox);
+      evaluar();
+      return wrap;
+    }
+
+    function drawHeart(px, x, y, color) {
+      px(x, y, 2, 2, color);
+      px(x + 3, y, 2, 2, color);
+      px(x, y + 1, 5, 2, color);
+      px(x + 1, y + 3, 3, 1, color);
+      px(x + 2, y + 4, 1, 1, color);
+    }
+
+    function drawSparkle(px, x, y, color) {
+      px(x, y - 1, 1, 3, color);
+      px(x - 1, y, 3, 1, color);
+    }
+
+    function crearRamoCanvas() {
+      const FLORES = [
+        {
+          id: 0,
+          sx: 8,
+          sy: 54,
+          tx: 21,
+          ty: 25,
+          stemX: 30,
+          petalo: "#ff8fab",
+          sombra: "#fb6f92",
+          centro: "#ffd166"
+        },
+        {
+          id: 1,
+          sx: 17,
+          sy: 56,
+          tx: 27,
+          ty: 19,
+          stemX: 31,
+          petalo: "#ffffff",
+          sombra: "#f7c6dc",
+          centro: "#ffd166"
+        },
+        {
+          id: 2,
+          sx: 27,
+          sy: 57,
+          tx: 32,
+          ty: 14,
+          stemX: 32,
+          petalo: "#e377a8",
+          sombra: "#c94c86",
+          centro: "#ffd166"
+        },
+        {
+          id: 3,
+          sx: 37,
+          sy: 57,
+          tx: 32,
+          ty: 25,
+          stemX: 32,
+          petalo: "#ff75a0",
+          sombra: "#c94c86",
+          centro: "#fff6fa"
+        },
+        {
+          id: 4,
+          sx: 47,
+          sy: 56,
+          tx: 37,
+          ty: 19,
+          stemX: 33,
+          petalo: "#cdb4db",
+          sombra: "#b392ac",
+          centro: "#ffd166"
+        },
+        {
+          id: 5,
+          sx: 56,
+          sy: 54,
+          tx: 43,
+          ty: 25,
+          stemX: 34,
+          petalo: "#ff8fab",
+          sombra: "#fb6f92",
+          centro: "#ffd166"
+        }
+      ];
+
+      const puestas = new Set();
+
+      const wrap = document.createElement("div");
+      wrap.className = "knit-wrap";
+
+      const meta = document.createElement("div");
+      meta.className = "knit-meta";
+      const label = document.createElement("span");
+      label.textContent = "flores en el recipiente";
+      const count = document.createElement("span");
+      meta.append(label, count);
+
+      const c = document.createElement("canvas");
+      c.width = 64;
+      c.height = 64;
+      c.className = "pixel-art pixel-art-interactive";
+      c.style.touchAction = "none";
+      const g = c.getContext("2d");
+
+      const bar = document.createElement("div");
+      bar.className = "knit-bar";
+      const fill = document.createElement("div");
+      fill.className = "knit-fill";
+      bar.appendChild(fill);
+
+      const actions = document.createElement("div");
+      actions.className = "knit-actions";
+
+      const putBtn = document.createElement("button");
+      putBtn.type = "button";
+      putBtn.className = "btn-95 btn-mini";
+      putBtn.textContent = "+ flor";
+
+      const resetBtn = document.createElement("button");
+      resetBtn.type = "button";
+      resetBtn.className = "btn-95 btn-mini";
+      resetBtn.textContent = "sacar";
+
+      const msg = document.createElement("span");
+      msg.className = "knit-msg";
+
+      const px = (x, y, w, h, color) => {
+        g.fillStyle = color;
+        g.fillRect(x, y, w, h);
+      };
+
+      let arrastrando = null;
+
+      function flor(cx, cy, petalo, sombra, centro) {
+        px(cx - 2, cy - 5, 4, 3, petalo);
+        px(cx - 2, cy + 2, 4, 3, sombra);
+        px(cx - 5, cy - 2, 3, 4, petalo);
+        px(cx + 2, cy - 2, 3, 4, sombra);
+        px(cx - 3, cy - 3, 6, 6, petalo);
+        px(cx - 1, cy - 1, 2, 2, centro);
+      }
+
+      function drawTallo(x1, y1, x2, y2) {
+        for (let i = 0; i <= 24; i++) {
+          const t = i / 24;
+          const x = Math.round(x1 + (x2 - x1) * t);
+          const y = Math.round(y1 + (y2 - y1) * t);
+          px(x, y, 2, 2, "#388060");
+        }
+      }
+
+      function drawScene() {
+        px(0, 0, 64, 64, "#fff6fa");
+        for (let y = 4; y < 64; y += 8) {
+          for (let x = 4; x < 64; x += 8) {
+            px(x, y, 1, 1, "#f0c9db");
+          }
+        }
+
+        if (arrastrando) {
+          px(17, 10, 30, 22, "rgba(227, 119, 168, 0.14)");
+          px(17, 10, 30, 1, "#e377a8");
+          px(17, 31, 30, 1, "#e377a8");
+        }
+
+        for (const f of FLORES) {
+          if (!puestas.has(f.id)) continue;
+          drawTallo(f.tx, f.ty, f.stemX, 49);
+        }
+
+        if (puestas.size >= 2) {
+          px(17, 30, 6, 4, "#52b788");
+          px(16, 31, 4, 2, "#2d6a4f");
+          px(41, 30, 6, 4, "#52b788");
+          px(44, 31, 4, 2, "#2d6a4f");
+        }
+        if (puestas.size >= 4) {
+          px(23, 27, 5, 4, "#40916c");
+          px(36, 27, 5, 4, "#40916c");
+        }
+
+        for (let row = 0; row < 18; row++) {
+          const half = Math.round(13 - row * 0.45);
+          const y = 34 + row;
+          px(32 - half - 1, y, half * 2 + 2, 1, "#6f3b55");
+          px(32 - half, y, half * 2, 1, row % 4 === 0 ? "#f7c6dc" : "#ffe2ef");
+        }
+        px(18, 32, 28, 3, "#f7c6dc");
+        px(18, 31, 28, 1, "#6f3b55");
+
+        px(25, 44, 14, 3, "#c94c86");
+        px(22, 43, 4, 4, "#e377a8");
+        px(38, 43, 4, 4, "#e377a8");
+        px(30, 43, 4, 4, "#6f3b55");
+        px(31, 44, 2, 2, "#ffd166");
+        px(28, 47, 2, 6, "#c94c86");
+        px(34, 47, 2, 6, "#c94c86");
+
+        for (const f of FLORES) {
+          if (!puestas.has(f.id)) continue;
+          flor(f.tx, f.ty, f.petalo, f.sombra, f.centro);
+        }
+
+        for (const f of FLORES) {
+          if (puestas.has(f.id)) continue;
+          if (arrastrando && arrastrando.id === f.id) continue;
+          px(f.sx - 1, f.sy + 3, 2, 4, "#388060");
+          flor(f.sx, f.sy, f.petalo, f.sombra, f.centro);
+        }
+
+        if (arrastrando) {
+          const f = FLORES[arrastrando.id];
+          px(arrastrando.x - 1, arrastrando.y + 3, 2, 5, "#388060");
+          flor(arrastrando.x, arrastrando.y, f.petalo, f.sombra, f.centro);
+        }
+
+        const listo = puestas.size === FLORES.length;
+        if (listo) {
+          drawSparkle(px, 12, 14, "#e377a8");
+          drawSparkle(px, 51, 16, "#ffd166");
+          drawHeart(px, 49, 44, "#ff75a0");
+        }
+
+        count.textContent = `${puestas.size}/${FLORES.length}`;
+        fill.style.width = `${Math.round((puestas.size / FLORES.length) * 100)}%`;
+        putBtn.disabled = listo;
+        msg.textContent = listo
+          ? "ramo listo"
+          : puestas.size === 0
+            ? "arrastra o haz clic en cada flor"
+            : `faltan ${FLORES.length - puestas.size}`;
+        msg.className = listo ? "knit-msg ok" : "knit-msg";
+      }
+
+      function coords(e) {
+        const rect = c.getBoundingClientRect();
+        return {
+          x: Math.max(4, Math.min(59, Math.round(((e.clientX - rect.left) / rect.width) * 64))),
+          y: Math.max(4, Math.min(59, Math.round(((e.clientY - rect.top) / rect.height) * 64)))
+        };
+      }
+
+      function ponerFlor(id) {
+        if (puestas.has(id)) return;
+        puestas.add(id);
+        playStitchSound(puestas.size === FLORES.length);
+        drawScene();
+      }
+
+      c.addEventListener("pointerdown", (e) => {
+        const pt = coords(e);
+        let elegida = null;
+        let mejor = 10;
+
+        for (const f of FLORES) {
+          if (puestas.has(f.id)) continue;
+          const dist = Math.hypot(pt.x - f.sx, pt.y - f.sy);
+          if (dist < mejor) {
+            mejor = dist;
+            elegida = f;
+          }
+        }
+
+        if (!elegida) return;
+        arrastrando = {
+          id: elegida.id,
+          x: pt.x,
+          y: pt.y,
+          startX: pt.x,
+          startY: pt.y
+        };
+        c.setPointerCapture(e.pointerId);
+        drawScene();
+      });
+
+      c.addEventListener("pointermove", (e) => {
+        if (!arrastrando) return;
+        const pt = coords(e);
+        arrastrando.x = pt.x;
+        arrastrando.y = pt.y;
+        drawScene();
+      });
+
+      function soltar(e) {
+        if (!arrastrando) return;
+        const actual = arrastrando;
+        arrastrando = null;
+        if (c.hasPointerCapture(e.pointerId)) {
+          c.releasePointerCapture(e.pointerId);
+        }
+
+        const movio = Math.hypot(actual.x - actual.startX, actual.y - actual.startY);
+        const enRecipiente = actual.x >= 13 && actual.x <= 51 && actual.y >= 8 && actual.y <= 50;
+
+        if (movio < 4 || enRecipiente) {
+          ponerFlor(actual.id);
+        } else {
+          drawScene();
+        }
+      }
+
+      c.addEventListener("pointerup", soltar);
+      c.addEventListener("pointercancel", soltar);
+
+      putBtn.addEventListener("click", () => {
+        const siguiente = FLORES.find((f) => !puestas.has(f.id));
+        if (siguiente) ponerFlor(siguiente.id);
+      });
+
+      resetBtn.addEventListener("click", () => {
+        puestas.clear();
+        drawScene();
+      });
+
+      actions.append(putBtn, resetBtn, msg);
+      wrap.append(meta, c, bar, actions);
+      drawScene();
+      return wrap;
+    }
+
+    function crearDia6Canvas() {
+      const c = document.createElement("canvas");
+      c.width = 96;
+      c.height = 60;
+      c.className = "pixel-art pixel-art-wide";
+      const g = c.getContext("2d");
+
+      const px = (x, y, w, h, color) => {
+        g.fillStyle = color;
+        g.fillRect(x, y, w, h);
+      };
+
+      px(0, 0, 96, 35, "#c97450");
+      px(0, 35, 96, 2, "#f2d6b6");
+      px(0, 37, 96, 23, "#e5c4a1");
+      for (let x = 0; x < 96; x += 6) {
+        px(x, 37, 1, 23, "#c79e76");
+      }
+
+      function polera(x) {
+        px(x - 5, 36, 34, 24, "#4a2c2a");
+        px(x, 37, 24, 23, "#ead6b7");
+        px(x - 4, 38, 6, 17, "#b37757");
+        px(x + 22, 38, 6, 17, "#b37757");
+        px(x + 6, 36, 12, 4, "#b37757");
+        px(x + 8, 36, 8, 3, "#f7d2c4");
+        px(x + 15, 47, 5, 2, "#4a2c2a");
+      }
+
+      polera(15);
+      px(24, 31, 6, 6, "#e8b6a4");
+      px(17, 10, 20, 20, "#23191e");
+      px(16, 15, 4, 13, "#23191e");
+      px(21, 11, 8, 2, "#46353e");
+      px(22, 16, 13, 15, "#f7d2c4");
+      px(35, 22, 2, 4, "#f7d2c4");
+      px(20, 21, 3, 4, "#e8b6a4");
+      px(28, 19, 3, 1, "#23191e");
+      px(29, 21, 2, 2, "#23191e");
+      px(27, 24, 3, 2, "#f29cb0");
+      px(31, 26, 4, 2, "#b93d5d");
+      px(32, 26, 2, 1, "#fff6fa");
+
+      polera(57);
+      px(66, 31, 6, 6, "#e8b6a4");
+      px(59, 12, 19, 20, "#23191e");
+      px(63, 13, 8, 2, "#46353e");
+      px(61, 17, 13, 15, "#f7d2c4");
+      px(59, 23, 2, 3, "#f7d2c4");
+      px(70, 20, 10, 38, "#23191e");
+      px(74, 24, 2, 18, "#3c2d35");
+      px(64, 20, 3, 1, "#23191e");
+      px(64, 22, 2, 2, "#23191e");
+      px(66, 25, 3, 2, "#f29cb0");
+      px(61, 27, 4, 2, "#b93d5d");
+      px(62, 27, 2, 1, "#fff6fa");
+
+      drawSparkle(px, 47, 16, "#ffd166");
+      return c;
+    }
+
+    function crearDia8Canvas() {
+      const c = document.createElement("canvas");
+      c.width = 96;
+      c.height = 60;
+      c.className = "pixel-art pixel-art-wide";
+      const g = c.getContext("2d");
+
+      const px = (x, y, w, h, color) => {
+        g.fillStyle = color;
+        g.fillRect(x, y, w, h);
+      };
+
+      px(0, 0, 96, 60, "#ead9e6");
+      for (let y = 6; y < 58; y += 10) {
+        for (let x = 6; x < 94; x += 10) {
+          px(x, y, 1, 1, "#d8bfd4");
+        }
+      }
+      px(0, 8, 96, 2, "#e86a7c");
+
+      px(45, 11, 24, 25, "#332230");
+      px(49, 13, 6, 2, "#594154");
+      px(48, 16, 17, 16, "#ffe0d6");
+      px(50, 22, 4, 1, "#332230");
+      px(50, 21, 1, 1, "#332230");
+      px(53, 21, 1, 1, "#332230");
+      px(58, 22, 4, 1, "#332230");
+      px(58, 21, 1, 1, "#332230");
+      px(61, 21, 1, 1, "#332230");
+      px(49, 24, 4, 3, "#ff99b8");
+      px(59, 24, 4, 3, "#ff99b8");
+      px(54, 26, 4, 2, "#d85679");
+
+      px(24, 7, 26, 28, "#332230");
+      px(30, 9, 7, 2, "#594154");
+      px(30, 13, 18, 18, "#ffddd2");
+      px(36, 19, 3, 4, "#332230");
+      px(37, 19, 1, 2, "#fff6fa");
+      px(43, 19, 3, 4, "#332230");
+      px(44, 19, 1, 2, "#fff6fa");
+      px(34, 24, 4, 3, "#ff99b8");
+      px(44, 24, 3, 3, "#ff99b8");
+      px(40, 26, 4, 2, "#d85679");
+
+      px(12, 30, 66, 30, "#6f3b55");
+      px(14, 31, 62, 29, "#fff7ec");
+      px(46, 33, 2, 27, "#ead8c8");
+      px(19, 38, 16, 13, "#f7a85d");
+      px(20, 36, 4, 3, "#f7a85d");
+      px(30, 36, 4, 3, "#f7a85d");
+      px(23, 42, 8, 5, "#ffd4e7");
+      px(24, 43, 2, 2, "#6f8ec4");
+      px(28, 43, 2, 2, "#6f8ec4");
+      px(54, 42, 13, 12, "#f7a85d");
+      px(64, 50, 5, 5, "#ff7597");
+      px(18, 53, 24, 3, "#f3e3d3");
+
+      drawHeart(px, 74, 12, "#ff75a0");
+      drawSparkle(px, 16, 16, "#ffd166");
+      drawSparkle(px, 80, 26, "#c94c86");
+
+      return c;
+    }
+
+    function crearDia10Canvas() {
+      const c = document.createElement("canvas");
+      c.width = 64;
+      c.height = 80;
+      c.className = "pixel-art pixel-art-tall";
+      const g = c.getContext("2d");
+
+      const px = (x, y, w, h, color) => {
+        g.fillStyle = color;
+        g.fillRect(x, y, w, h);
+      };
+
+      px(0, 0, 64, 80, "#f7f3f5");
+      for (let y = 5; y < 78; y += 8) {
+        for (let x = 5; x < 62; x += 8) {
+          px(x, y, 1, 1, "#e5dce2");
+        }
+      }
+
+      px(16, 45, 19, 35, "#d8cfd6");
+      px(18, 46, 15, 34, "#f4f2f4");
+      px(21, 39, 10, 9, "#ffdfd4");
+      px(21, 45, 1, 4, "#b8b0b8");
+
+      px(13, 24, 18, 22, "#332230");
+      px(16, 26, 14, 16, "#ffe1d8");
+      px(19, 31, 3, 3, "#332230");
+      px(20, 31, 1, 1, "#fff6fa");
+      px(26, 30, 3, 3, "#332230");
+      px(27, 30, 1, 1, "#fff6fa");
+      px(18, 35, 3, 2, "#ff99b8");
+      px(27, 34, 3, 2, "#ff99b8");
+      px(24, 36, 3, 3, "#e06284");
+      px(25, 37, 1, 1, "#ff99b8");
+
+      px(36, 68, 17, 12, "#465e85");
+      px(38, 69, 4, 11, "#6b86b0");
+      px(34, 37, 20, 32, "#9ec3de");
+      px(36, 38, 16, 30, "#bce0f7");
+
+      px(33, 30, 6, 9, "#f5cfc2");
+      px(47, 25, 4, 4, "#fff6fa");
+      px(48, 27, 4, 5, "#332230");
+      px(30, 21, 18, 10, "#ffdfd4");
+      px(28, 25, 3, 2, "#e06284");
+      px(36, 26, 3, 2, "#ff99b8");
+
+      px(29, 13, 20, 11, "#6f4a45");
+      px(33, 14, 7, 2, "#8f655f");
+      px(24, 20, 16, 4, "#593935");
+      px(25, 20, 11, 1, "#7d5751");
+
+      px(17, 41, 32, 7, "#9ec3de");
+      px(18, 42, 30, 5, "#bce0f7");
+      px(16, 43, 4, 5, "#ffdfd4");
+      px(23, 55, 24, 9, "#f7ece3");
+      px(45, 58, 5, 5, "#ffdfd4");
+
+      drawHeart(px, 10, 13, "#ff75a0");
+      drawHeart(px, 51, 12, "#52b788");
+      drawSparkle(px, 54, 42, "#ffd166");
+
+      return c;
+    }
+
+    function crearDia12Canvas() {
+      const c = document.createElement("canvas");
+      c.width = 96;
+      c.height = 60;
+      c.className = "pixel-art pixel-art-wide";
+      const g = c.getContext("2d");
+
+      const px = (x, y, w, h, color) => {
+        g.fillStyle = color;
+        g.fillRect(x, y, w, h);
+      };
+
+      px(0, 0, 96, 34, "#f1e6df");
+      px(0, 34, 96, 26, "#dfd0be");
+      for (let y = 38; y < 58; y += 5) {
+        for (let x = (y % 2) * 4 + 4; x < 92; x += 9) {
+          px(x, y, 2, 1, "#cbb8a3");
+        }
+      }
+
+      px(0, 24, 38, 36, "#1f1821");
+      px(26, 8, 5, 11, "#1f1821");
+      px(28, 11, 2, 5, "#4c3949");
+      px(36, 9, 5, 10, "#1f1821");
+      px(24, 15, 25, 20, "#1f1821");
+      px(29, 16, 6, 2, "#3a2e3f");
+      px(46, 20, 7, 9, "#1f1821");
+      px(41, 21, 5, 3, "#e9b949");
+      px(43, 21, 2, 3, "#1f1821");
+      px(42, 21, 1, 1, "#fff6fa");
+      px(34, 29, 8, 1, "#57485c");
+      px(33, 32, 9, 1, "#57485c");
+
+      px(50, 26, 7, 3, "#f284a8");
+      px(55, 27, 3, 2, "#ffadc8");
+
+      px(56, 17, 6, 15, "#e8e2e6");
+      px(58, 19, 3, 10, "#f7c6dc");
+      px(64, 15, 7, 16, "#fffafc");
+      px(66, 18, 3, 10, "#f7c6dc");
+
+      px(44, 28, 48, 28, "#e8e2e6");
+      px(46, 26, 44, 27, "#fffafc");
+      px(42, 35, 18, 17, "#fffafc");
+      px(44, 49, 28, 4, "#dfd8de");
+      px(52, 38, 4, 4, "#352634");
+      px(53, 38, 1, 2, "#fff6fa");
+      px(56, 42, 4, 2, "#ffb3c9");
+      px(43, 46, 2, 2, "#f29cb0");
+      px(88, 39, 6, 7, "#fffafc");
+
+      drawHeart(px, 51, 12, "#ff75a0");
+      drawSparkle(px, 82, 16, "#ffd166");
+
+      return c;
+    }
+
+    function crearDia14Canvas() {
+      const c = document.createElement("canvas");
+      c.width = 96;
+      c.height = 60;
+      c.className = "pixel-art pixel-art-wide";
+      const g = c.getContext("2d");
+
+      const px = (x, y, w, h, color) => {
+        g.fillStyle = color;
+        g.fillRect(x, y, w, h);
+      };
+
+      px(0, 0, 96, 44, "#dceff7");
+      px(0, 44, 96, 16, "#a8c686");
+      px(0, 26, 22, 34, "#b94a48");
+      px(2, 29, 18, 2, "#fff6fa");
+
+      px(56, 12, 30, 24, "#5e3682");
+      px(61, 14, 20, 4, "#7c4fa6");
+      px(52, 10, 5, 12, "#eef2f7");
+      px(54, 13, 2, 6, "#d4dce8");
+
+      px(48, 20, 30, 40, "#eef2f7");
+      px(50, 21, 26, 39, "#ffffff");
+      px(72, 17, 11, 4, "#eef2f7");
+      px(75, 18, 2, 2, "#c6d2e3");
+      px(79, 18, 2, 2, "#c6d2e3");
+      px(54, 28, 15, 5, "#b7dff7");
+      px(56, 30, 10, 2, "#2f2230");
+      px(55, 29, 2, 1, "#2f2230");
+      px(59, 35, 4, 1, "#2f2230");
+      px(66, 39, 5, 2, "#d8dee9");
+      px(40, 37, 12, 23, "#5e3682");
+      px(43, 40, 6, 16, "#7c4fa6");
+
+      px(18, 2, 16, 9, "#96663a");
+      px(20, 3, 12, 3, "#b88454");
+      px(18, 9, 16, 2, "#6e4726");
+      px(9, 10, 35, 3, "#a67546");
+      px(7, 9, 5, 2, "#be8a58");
+      px(41, 9, 5, 2, "#be8a58");
+
+      px(9, 34, 9, 18, "#f5df78");
+      px(8, 43, 10, 2, "#e04646");
+      px(18, 42, 15, 5, "#e04646");
+      px(22, 46, 6, 4, "#c43535");
+
+      px(15, 20, 31, 40, "#f5a542");
+      px(16, 14, 6, 9, "#f5a542");
+      px(18, 16, 3, 5, "#d97f26");
+      px(16, 13, 27, 6, "#f5df78");
+      px(24, 15, 19, 5, "#faea98");
+      px(42, 28, 7, 9, "#f5a542");
+      px(46, 30, 2, 1, "#b86b1e");
+      px(27, 25, 11, 2, "#2f2230");
+      px(26, 24, 2, 1, "#2f2230");
+      px(29, 27, 4, 2, "#5fa34d");
+      px(23, 30, 1, 1, "#fff6fa");
+      px(25, 31, 1, 1, "#fff6fa");
+      px(23, 32, 1, 1, "#fff6fa");
+      px(36, 35, 5, 2, "#9c4a1a");
+      px(58, 41, 14, 19, "#f5a542");
+      px(60, 42, 10, 18, "#ffb657");
+
+      drawHeart(px, 47, 4, "#ff75a0");
+      drawSparkle(px, 86, 8, "#ffd166");
+
+      return c;
+    }
+
+    function crearDia16Canvas() {
+      const c = document.createElement("canvas");
+      c.width = 64;
+      c.height = 64;
+      c.className = "pixel-art";
+      const g = c.getContext("2d");
+
+      const px = (x, y, w, h, color) => {
+        g.fillStyle = color;
+        g.fillRect(x, y, w, h);
+      };
+
+      px(0, 0, 64, 64, "#595547");
+      px(0, 44, 64, 20, "#3d3a31");
+      for (let x = 4; x < 62; x += 12) {
+        px(x, 12, 1, 1, "#6f6a5a");
+      }
+
+      px(11, 3, 11, 26, "#d9cfc6");
+      px(12, 2, 8, 3, "#a89888");
+      px(13, 6, 7, 20, "#e2c3b3");
+
+      px(28, 2, 9, 22, "#d8bfa9");
+      px(29, 2, 7, 3, "#a89888");
+      px(30, 6, 5, 15, "#e7cbbd");
+
+      px(0, 42, 34, 22, "#e8e3e2");
+      px(10, 26, 36, 38, "#ece7e6");
+      px(12, 24, 31, 38, "#fffafc");
+      px(34, 34, 13, 19, "#fffafc");
+
+      px(17, 34, 9, 12, "#a39182");
+      px(18, 36, 7, 8, "#261f24");
+      px(19, 37, 2, 2, "#fff6fa");
+      px(23, 41, 1, 1, "#d9d2d8");
+
+      px(27, 46, 4, 2, "#ffd1e3");
+      px(38, 49, 5, 3, "#f2a2b6");
+      px(40, 52, 2, 2, "#c87d90");
+      px(43, 47, 13, 1, "#dcd6dc");
+      px(44, 50, 15, 1, "#dcd6dc");
+      px(42, 53, 14, 1, "#dcd6dc");
+
+      px(19, 23, 21, 3, "#b8b4be");
+      px(20, 20, 4, 4, "#d8d4de");
+      px(25, 17, 5, 7, "#d8d4de");
+      px(29, 13, 7, 11, "#e8e4ee");
+      px(31, 16, 3, 5, "#f7f3f7");
+      px(36, 18, 4, 6, "#c9c4cf");
+      px(32, 11, 1, 2, "#fff6fa");
+      px(22, 21, 1, 1, "#fff6fa");
+      px(27, 18, 1, 1, "#fff6fa");
+      px(37, 19, 1, 1, "#fff6fa");
+
+      px(6, 25, 3, 3, "#ff85b3");
+      px(11, 25, 3, 3, "#ff85b3");
+      px(9, 26, 2, 2, "#c94c86");
+
+      drawSparkle(px, 26, 11, "#fff6fa");
+      drawSparkle(px, 41, 15, "#ffd166");
+
+      return c;
+    }
+
+    function crearDia18Canvas() {
+      const c = document.createElement("canvas");
+      c.width = 64;
+      c.height = 80;
+      c.className = "pixel-art pixel-art-tall";
+      const g = c.getContext("2d");
+
+      const px = (x, y, w, h, color) => {
+        g.fillStyle = color;
+        g.fillRect(x, y, w, h);
+      };
+
+      px(0, 0, 64, 80, "#8f2152");
+      px(0, 0, 64, 24, "#9c285b");
+      px(0, 62, 14, 18, "#e9e5e8");
+      px(0, 61, 15, 1, "#351c29");
+      px(14, 61, 1, 19, "#351c29");
+      px(0, 71, 14, 1, "#351c29");
+      px(6, 62, 1, 18, "#351c29");
+
+      px(8, 70, 9, 10, "#b8bdc7");
+      px(10, 71, 2, 2, "#fff6fa");
+      px(13, 74, 2, 2, "#fff6fa");
+      px(27, 66, 17, 14, "#5d7ba3");
+      px(35, 67, 1, 13, "#3f587a");
+
+      px(12, 32, 19, 18, "#221a20");
+      px(16, 34, 7, 2, "#473943");
+      px(13, 56, 20, 21, "#1c191d");
+
+      px(13, 47, 14, 12, "#c7a47c");
+      px(14, 48, 12, 9, "#d8b790");
+      px(27, 50, 17, 13, "#c7a47c");
+      px(29, 51, 14, 10, "#d8b790");
+      px(27, 51, 1, 11, "#a6835c");
+
+      px(26, 33, 21, 22, "#f3b3cd");
+      px(29, 34, 12, 3, "#ffd4e7");
+      px(23, 51, 9, 15, "#e89abb");
+      px(36, 48, 11, 13, "#e89abb");
+
+      px(44, 59, 13, 6, "#f4d2c4");
+      px(52, 50, 6, 13, "#f4d2c4");
+      px(51, 56, 2, 2, "#fff6fa");
+      px(53, 57, 2, 2, "#fff6fa");
+      px(55, 56, 2, 2, "#fff6fa");
+
+      px(52, 46, 6, 6, "#f4d2c4");
+      px(52, 41, 2, 5, "#f4d2c4");
+      px(57, 42, 2, 5, "#f4d2c4");
+      px(52, 39, 2, 2, "#b7dff7");
+      px(58, 40, 2, 2, "#9bf0c0");
+
+      px(19, 44, 6, 6, "#f7d9cc");
+      px(17, 38, 2, 6, "#f7d9cc");
+      px(22, 38, 2, 6, "#f7d9cc");
+
+      drawHeart(px, 26, 18, "#ff85b3");
+      drawSparkle(px, 47, 24, "#ffd166");
+
+      return c;
+    }
+
+    function crearDia20Canvas() {
+      const c = document.createElement("canvas");
+      c.width = 96;
+      c.height = 60;
+      c.className = "pixel-art pixel-art-wide";
+      const g = c.getContext("2d");
+
+      const px = (x, y, w, h, color) => {
+        g.fillStyle = color;
+        g.fillRect(x, y, w, h);
+      };
+
+      px(0, 0, 96, 28, "#d49a6a");
+      for (let x = 0; x < 96; x += 8) {
+        px(x, 0, 1, 28, "#9e673d");
+      }
+      for (let y = 0; y <= 28; y += 7) {
+        px(0, y, 96, 1, "#9e673d");
+      }
+
+      px(0, 28, 96, 32, "#4e4347");
+      px(0, 29, 96, 3, "#6b5d62");
+      px(45, 29, 1, 25, "#362d31");
+
+      px(5, 32, 39, 28, "#efe7db");
+      px(12, 46, 24, 14, "#e0d5c5");
+      px(35, 37, 4, 6, "#231c20");
+      px(35, 37, 5, 1, "#231c20");
+      px(35, 42, 5, 1, "#231c20");
+      px(22, 51, 13, 7, "#f5d3c6");
+
+      px(31, 16, 22, 23, "#21191d");
+      px(28, 24, 9, 19, "#21191d");
+      px(36, 22, 14, 14, "#f7d4c8");
+      px(40, 27, 3, 1, "#21191d");
+      px(45, 28, 3, 1, "#21191d");
+      px(38, 30, 3, 2, "#f29cb0");
+      px(41, 32, 4, 2, "#c85a76");
+
+      px(45, 26, 47, 34, "#7a4a24");
+      for (let y = 30; y < 58; y += 5) {
+        for (let x = (y % 2) * 3 + 48; x < 90; x += 7) {
+          px(x, y, 2, 2, "#5e3618");
+        }
+      }
+      px(52, 32, 23, 28, "#1b1719");
+
+      px(66, 53, 15, 7, "#f7f3f7");
+      px(69, 56, 8, 1, "#b8b0b8");
+
+      px(56, 7, 7, 5, "#593b2c");
+      px(50, 11, 20, 21, "#825a43");
+      px(52, 15, 15, 7, "#966b51");
+      px(52, 21, 14, 13, "#f7d4c8");
+      px(54, 26, 3, 1, "#352220");
+      px(60, 26, 3, 1, "#352220");
+      px(56, 30, 4, 2, "#c85a76");
+
+      px(62, 28, 6, 7, "#f7d4c8");
+      px(62, 21, 2, 7, "#f7d4c8");
+      px(67, 22, 2, 7, "#f7d4c8");
+
+      drawHeart(px, 48, 7, "#ff85b3");
+      drawSparkle(px, 75, 14, "#ffd166");
+
+      return c;
+    }
+
+    function crearDia22Canvas() {
+      const c = document.createElement("canvas");
+      c.width = 64;
+      c.height = 80;
+      c.className = "pixel-art pixel-art-tall";
+      const g = c.getContext("2d");
+
+      const px = (x, y, w, h, color) => {
+        g.fillStyle = color;
+        g.fillRect(x, y, w, h);
+      };
+
+      px(0, 0, 64, 52, "#b4d3df");
+      px(0, 0, 64, 22, "#a3c6d5");
+      px(0, 52, 64, 28, "#94a6b5");
+      px(0, 52, 64, 1, "#8396a6");
+
+      px(10, 62, 46, 5, "rgba(38, 46, 56, 0.24)");
+      px(16, 65, 32, 3, "rgba(38, 46, 56, 0.2)");
+
+      px(17, 43, 2, 4, "#1e2228");
+      px(21, 46, 2, 4, "#1e2228");
+      px(8, 42, 3, 8, "#2a2f36");
+      px(7, 48, 6, 8, "#262b32");
+      px(10, 53, 8, 6, "#2c3138");
+      px(16, 55, 9, 6, "#252930");
+      px(12, 54, 1, 4, "#1a1d22");
+      px(17, 56, 1, 4, "#1a1d22");
+
+      px(24, 41, 17, 17, "#24282f");
+      px(27, 43, 11, 13, "#30353e");
+      px(27, 47, 11, 1, "#1e2228");
+      px(28, 51, 9, 1, "#1e2228");
+
+      px(22, 49, 10, 14, "#2d323b");
+      px(24, 51, 5, 9, "#3a404b");
+      px(25, 59, 9, 7, "#2d323b");
+      px(27, 61, 7, 5, "#191c21");
+      px(40, 52, 13, 8, "#2d323b");
+      px(49, 53, 6, 7, "#191c21");
+      px(54, 55, 2, 2, "#191c21");
+
+      px(21, 38, 9, 7, "#353b45");
+      px(23, 39, 5, 4, "#454c58");
+      px(39, 37, 12, 6, "#282c34");
+      px(50, 38, 3, 2, "#181b20");
+      px(50, 41, 3, 2, "#181b20");
+
+      px(6, 25, 14, 15, "#272b33");
+      px(8, 21, 20, 21, "#2d323b");
+      px(14, 17, 28, 23, "#343a44");
+      px(22, 16, 22, 24, "#3b424d");
+      px(25, 18, 12, 4, "#4d5563");
+      px(20, 17, 1, 7, "#20242a");
+      px(36, 17, 1, 7, "#20242a");
+
+      px(10, 29, 13, 8, "#23272e");
+      for (let x = 12; x <= 20; x += 3) {
+        px(x, 30, 1, 6, "#191c21");
+      }
+
+      px(27, 25, 22, 11, "#181b20");
+      px(28, 26, 20, 9, "#e9edf2");
+      for (let x = 28; x <= 46; x += 3) {
+        px(x, 26, 1, 4, "#181b20");
+        px(x + 1, 31, 1, 4, "#181b20");
+      }
+      px(28, 30, 20, 1, "#2b3038");
+
+      drawHeart(px, 50, 14, "#ff85b3");
+      drawSparkle(px, 14, 12, "#fff6fa");
+
+      return c;
+    }
+
+    function playPopSound() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ac = new AudioCtx();
+        const now = ac.currentTime;
+
+        const osc = ac.createOscillator();
+        const gain = ac.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(190, now);
+        osc.frequency.exponentialRampToValueAtTime(520, now + 0.035);
+        osc.frequency.exponentialRampToValueAtTime(75, now + 0.11);
+
+        gain.gain.setValueAtTime(0.28, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+
+        osc.connect(gain);
+        gain.connect(ac.destination);
+        osc.start(now);
+        osc.stop(now + 0.12);
+        osc.onended = () => ac.close();
+      } catch {
+        // Sin audio disponible
+      }
+    }
+
+    function crearGatoGloboCanvas() {
+      const c = document.createElement("canvas");
+      c.width = 64;
+      c.height = 64;
+      c.className = "pixel-art pixel-art-interactive";
+      const g = c.getContext("2d");
+
+      const px = (x, y, w, h, color) => {
+        g.fillStyle = color;
+        g.fillRect(x, y, w, h);
+      };
+
+      let inflado = 0;
+      let reventado = false;
+      let particulas = [];
+      let rafId = 0;
+
+      function drawBigHeart(cx, cy, scale) {
+        const rows = [
+          "..XXXX...XXXX..",
+          ".XXXXXX.XXXXXX.",
+          "XXXXXXXXXXXXXXX",
+          "XXXXXXXXXXXXXXX",
+          "XXXXXXXXXXXXXXX",
+          ".XXXXXXXXXXXXX.",
+          "..XXXXXXXXXXX..",
+          "...XXXXXXXXX...",
+          "....XXXXXXX....",
+          ".....XXXXX.....",
+          "......XXX......",
+          ".......X......."
+        ];
+        const w = rows[0].length;
+        const h = rows.length;
+        const x0 = Math.round(cx - (w * scale) / 2);
+        const y0 = Math.round(cy - (h * scale) / 2);
+
+        for (let r = 0; r < h; r++) {
+          for (let col = 0; col < w; col++) {
+            if (rows[r][col] !== "X") continue;
+            const x = Math.round(x0 + col * scale);
+            const y = Math.round(y0 + r * scale);
+            const size = Math.max(1, Math.ceil(scale));
+            px(x, y, size, size, "#ff99c2");
+          }
+        }
+        px(Math.round(cx - 4 * scale), Math.round(cy - 3 * scale), Math.max(2, Math.round(2 * scale)), Math.max(1, Math.round(scale)), "#ffd6e8");
+      }
+
+      function drawScene() {
+        px(0, 0, 64, 64, "#ffffff");
+
+        drawHeart(px, 8, 42, "#ffb8d8");
+        drawHeart(px, 51, 33, "#ffb8d8");
+
+        px(20, 17, 5, 2, "#111111");
+        px(19, 19, 2, 7, "#111111");
+        px(25, 19, 2, 3, "#111111");
+        px(39, 17, 5, 2, "#111111");
+        px(43, 19, 2, 7, "#111111");
+        px(37, 19, 2, 3, "#111111");
+        px(26, 21, 12, 2, "#111111");
+
+        px(28, 23, 2, 4, "#b8b6bc");
+        px(31, 23, 2, 4, "#b8b6bc");
+        px(34, 23, 2, 4, "#b8b6bc");
+
+        px(18, 25, 2, 23, "#111111");
+        px(44, 25, 2, 23, "#111111");
+        px(19, 48, 6, 2, "#111111");
+        px(24, 44, 2, 5, "#111111");
+        px(39, 48, 6, 2, "#111111");
+        px(38, 44, 2, 5, "#111111");
+
+        px(12, 26, 5, 2, "#111111");
+        px(13, 30, 4, 2, "#111111");
+        px(47, 26, 5, 2, "#111111");
+        px(47, 30, 4, 2, "#111111");
+
+        px(21, 29, 2, 2, "#111111");
+        px(41, 29, 2, 2, "#111111");
+        px(19, 32, 3, 2, "#ffb3d1");
+        px(42, 32, 3, 2, "#ffb3d1");
+        px(29, 29, 2, 2, "#111111");
+        px(31, 30, 2, 1, "#111111");
+        px(33, 29, 2, 2, "#111111");
+
+        if (!reventado) {
+          drawBigHeart(32, 41 - inflado * 0.5, 1.35 + inflado * 0.22);
+        } else {
+          for (const p of particulas) {
+            if (p.life <= 0) continue;
+            px(Math.round(p.x), Math.round(p.y), p.s, p.s, p.color);
+          }
+        }
+
+        px(20, 35, 4, 4, "#111111");
+        px(21, 36, 2, 2, "#ffffff");
+        px(40, 35, 4, 4, "#111111");
+        px(41, 36, 2, 2, "#ffffff");
+      }
+
+      function step() {
+        let vivo = false;
+        for (const p of particulas) {
+          if (p.life <= 0) continue;
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.14;
+          p.life -= 1;
+          if (p.life > 0) vivo = true;
+        }
+        drawScene();
+        if (vivo) {
+          rafId = requestAnimationFrame(step);
+        } else {
+          rafId = 0;
+        }
+      }
+
+      function explotar() {
+        reventado = true;
+        playPopSound();
+        const colores = ["#ff7eb6", "#ff99c2", "#ffd6e8", "#c94c86", "#ffd166"];
+        particulas = Array.from({ length: 28 }, (_, i) => {
+          const ang = (Math.PI * 2 * i) / 28 + (Math.random() - 0.5) * 0.25;
+          const spd = 0.8 + Math.random() * 2.1;
+          return {
+            x: 32,
+            y: 40,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd - 0.8,
+            s: Math.random() > 0.45 ? 2 : 1,
+            life: 24 + Math.floor(Math.random() * 14),
+            color: colores[i % colores.length]
+          };
+        });
+        if (rafId) cancelAnimationFrame(rafId);
+        step();
+      }
+
+      c.addEventListener("click", () => {
+        if (reventado) {
+          if (rafId) cancelAnimationFrame(rafId);
+          rafId = 0;
+          inflado = 0;
+          reventado = false;
+          particulas = [];
+          drawScene();
+          return;
+        }
+
+        inflado += 1;
+        if (inflado >= 3) {
+          explotar();
+        } else {
+          drawScene();
+        }
+      });
+
+      drawScene();
+      return c;
+    }
+
+    function obtenerFechaActiva() {
+      const preview = new URLSearchParams(location.search).get("preview");
+      if (preview && /^\d{4}-\d{2}-\d{2}$/.test(preview)) {
+        const [y, m, d] = preview.split("-").map(Number);
+        return { date: new Date(y, m - 1, d), esPreview: true };
+      }
+      return { date: new Date(), esPreview: false };
+    }
+
+    const { date: hoy, esPreview } = obtenerFechaActiva();
+    const esDiciembre = hoy.getMonth() === 11;
+    const diaActual = hoy.getDate();
+    let desbloqueoTotal = sessionStorage.getItem(UNLOCK_KEY) === "1";
+
+    const statusEl = document.getElementById("status");
+    const grid = document.getElementById("grid");
+    const modal = document.getElementById("modal");
+    const modalTitle = document.getElementById("modal-title");
+    const modalBody = document.getElementById("modal-body");
+
+    function actualizarEstado() {
+      statusEl.textContent = desbloqueoTotal
+        ? "chmod 777 /diciembre/*  # todos visibles por ahora"
+        : esPreview
+          ? `preview --fecha=${hoy.toISOString().slice(0, 10)}`
+          : esDiciembre
+            ? `dir /diciembre  # habilitado 01..${String(diaActual).padStart(2, "0")}`
+            : "esperando 2026-12-01";
+
+      unlockBtn.textContent = desbloqueoTotal ? "bloquear" : "codigo";
+      unlockBtn.classList.toggle("btn-active", desbloqueoTotal);
+    }
+
+    function renderContenido(dia) {
+      const item = SORPRESAS[dia] || {
+        tipo: "texto",
+        titulo: `dia_${String(dia).padStart(2, "0")}.txt`,
+        texto: "// TODO: rellenar esta casilla"
+      };
+
+      modalTitle.textContent = item.titulo || `dia_${String(dia).padStart(2, "0")}.txt`;
+      modalBody.replaceChildren();
+
+      if (item.texto) {
+        const p = document.createElement("p");
+        p.textContent = item.texto;
+        modalBody.appendChild(p);
+      }
+
+      if (item.tipo === "notita") {
+        modalBody.appendChild(crearNotitaColegio(item.nota || ""));
+      }
+
+      if (item.tipo === "sueter") {
+        modalBody.appendChild(crearSueterWidget());
+      }
+
+      if (item.tipo === "sudoku") {
+        modalBody.appendChild(crearSudokuWidget(dia));
+      }
+
+      if (item.tipo === "flores") {
+        modalBody.appendChild(crearRamoCanvas());
+      }
+
+      if (item.tipo === "dia6") {
+        modalBody.appendChild(crearDia6Canvas());
+      }
+
+      if (item.tipo === "dia8") {
+        modalBody.appendChild(crearDia8Canvas());
+      }
+
+      if (item.tipo === "dia10") {
+        modalBody.appendChild(crearDia10Canvas());
+      }
+
+      if (item.tipo === "dia12") {
+        modalBody.appendChild(crearDia12Canvas());
+      }
+
+      if (item.tipo === "dia14") {
+        modalBody.appendChild(crearDia14Canvas());
+      }
+
+      if (item.tipo === "dia16") {
+        modalBody.appendChild(crearDia16Canvas());
+      }
+
+      if (item.tipo === "dia18") {
+        modalBody.appendChild(crearDia18Canvas());
+      }
+
+      if (item.tipo === "dia20") {
+        modalBody.appendChild(crearDia20Canvas());
+      }
+
+      if (item.tipo === "dia22") {
+        modalBody.appendChild(crearDia22Canvas());
+      }
+
+      if (item.tipo === "gatoGlobo") {
+        modalBody.appendChild(crearGatoGloboCanvas());
+      }
+
+      if (item.tipo === "imagen" && item.src) {
+        const img = document.createElement("img");
+        img.src = item.src;
+        img.alt = item.alt || `Sorpresa del día ${dia}`;
+        modalBody.appendChild(img);
+      }
+
+      if (item.tipo === "audio" && item.src) {
+        const audio = document.createElement("audio");
+        audio.controls = true;
+        audio.src = item.src;
+        modalBody.appendChild(audio);
+      }
+
+      if (item.tipo === "link" && item.url) {
+        const p = document.createElement("p");
+        const a = document.createElement("a");
+        a.href = item.url;
+        a.target = "_blank";
+        a.rel = "noopener noreferrer";
+        a.textContent = item.label || item.url;
+        a.style.color = "var(--titlebar)";
+        p.appendChild(a);
+        modalBody.appendChild(p);
+      }
+    }
+
+    const ORDEN = Array.from({ length: 24 }, (_, i) => i + 1);
+
+    function renderGrid() {
+      grid.replaceChildren();
+
+      for (const dia of ORDEN) {
+        const desbloqueado = desbloqueoTotal || (esDiciembre && diaActual >= dia);
+        const tipo = SORPRESAS[dia]?.tipo || "texto";
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "door";
+        btn.disabled = !desbloqueado;
+
+        const top = document.createElement("span");
+        top.className = "file-top";
+        top.textContent = EXT[tipo] || ".txt";
+
+        const num = document.createElement("span");
+        num.className = "day-num";
+        num.textContent = String(dia).padStart(2, "0");
+
+        const tag = document.createElement("span");
+        tag.className = "tag";
+        tag.textContent = !desbloqueado ? "chmod 000" : "abrir *";
+
+        btn.append(top, num, tag);
+
+        btn.addEventListener("click", () => {
+          renderContenido(dia);
+          modal.showModal();
+        });
+
+        grid.appendChild(btn);
+      }
+    }
+
+    unlockBtn.addEventListener("click", () => {
+      if (desbloqueoTotal) {
+        desbloqueoTotal = false;
+        sessionStorage.removeItem(UNLOCK_KEY);
+        actualizarEstado();
+        renderGrid();
+        return;
+      }
+
+      const intento = prompt("Código para ver los 24 días:");
+      if (intento === null) return;
+
+      if (intento.trim().toLowerCase() === UNLOCK_CODE) {
+        desbloqueoTotal = true;
+        sessionStorage.setItem(UNLOCK_KEY, "1");
+        actualizarEstado();
+        renderGrid();
+      } else {
+        alert("Código incorrecto.");
+      }
+    });
+
+    actualizarEstado();
+    renderGrid();
+
+    modal.addEventListener("close", () => {
+      for (const audio of modalBody.querySelectorAll("audio")) {
+        audio.pause();
+      }
+    });
+
+    document.getElementById("close-modal").addEventListener("click", () => modal.close());
+    modal.addEventListener("click", (e) => {
+      if (e.target === modal) modal.close();
+    });
+  </script>
+</body>
+</html>
